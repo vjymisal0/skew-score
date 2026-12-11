@@ -1,7 +1,10 @@
 {
   "name": "skew-score",
-  "version": "1.1.2",
-  "funding": "https://github.com/sponsors/vjymisal0",
+  "version": "1.1.3",
+  "funding": [
+    "https://github.com/sponsors/vjymisal0",
+    "https://buymeacoffee.com/vjymisal0"
+  ],
   "description": "Quantifies document and image tilt/skew angle (-45° to +45°) using Radon projection profile analysis via Sharp. Optimized for pre-OCR document scanning, KYC ID verification, and receipt processing.",
   "type": "module",
   "main": "./dist/index.cjs",
