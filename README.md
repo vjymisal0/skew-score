@@ -137,3 +137,7 @@ npm run build     # tsup → dist/ (ESM + CJS + .d.ts)
 ## License
 
 MIT © [Vijay Misal](https://github.com/vjymisal0)
+
+## Support
+
+[Sponsor this project on GitHub](https://github.com/sponsors/vjymisal0).
