@@ -1,10 +1,10 @@
 # skew-score
 
-[![npm version](https://img.shields.io/npm/v/skew-score.svg?style=flat-square)](https://www.npmjs.com/package/skew-score)
+[![npm version](https://img.shields.io/npm/v/skew-score.svg)](https://www.npmjs.com/package/skew-score)
 [![CI](https://github.com/vjymisal0/skew-score/actions/workflows/ci.yml/badge.svg)](https://github.com/vjymisal0/skew-score/actions/workflows/ci.yml)
-[![license](https://img.shields.io/npm/l/skew-score.svg?style=flat-square)](https://github.com/vjymisal0/skew-score/blob/main/LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg?style=flat-square)](https://www.typescriptlang.org)
-[![Downloads](https://img.shields.io/npm/dm/skew-score.svg?style=flat-square)](https://www.npmjs.com/package/skew-score)
+[![license](https://img.shields.io/npm/l/skew-score.svg)](https://github.com/vjymisal0/skew-score/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org)
+[![Downloads](https://img.shields.io/npm/dm/skew-score.svg)](https://www.npmjs.com/package/skew-score)
 
 > Measure document and image tilt (-45° to +45°) with Radon projection-profile analysis via [Sharp](https://sharp.pixelplumbing.com). Built for pre-OCR document scanning, KYC ID capture and receipt processing.
 
@@ -136,7 +136,7 @@ npm run build     # tsup → dist/ (ESM + CJS + .d.ts)
 
 ## License
 
-MIT © [Vijay Misal](https://github.com/vjymisal0)
+MIT
 
 ## Support
 
