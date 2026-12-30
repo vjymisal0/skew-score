@@ -15,7 +15,7 @@ When people photograph ID cards (PAN, Aadhaar, driving licences), cheques or rec
 - **The tilt angle**, accurate to the search step (0.5° by default)
 - **The corrective rotation** to pass straight to `sharp().rotate()`
 - **A severity score** from 0.0 (aligned) to 1.0 (45° or more)
-- **A confidence value**, so blank or featureless images are not reported as tilted
+- **A confidence value**, so a blank image is not reported as tilted
 
 Ships ESM + CommonJS builds with TypeScript types. Companion to [`blur-score`](https://www.npmjs.com/package/blur-score), [`exposure-score`](https://www.npmjs.com/package/exposure-score), [`glare-score`](https://www.npmjs.com/package/glare-score), [`contrast-score`](https://www.npmjs.com/package/contrast-score) and [`shadow-score`](https://www.npmjs.com/package/shadow-score).
 
@@ -87,7 +87,7 @@ await isSkewed(buffer, 5); // custom threshold in degrees
 | `angle` | `number` | Detected tilt in degrees. Positive means the content is rotated clockwise (the same convention as `sharp().rotate()`). `0` when confidence is below `minConfidence`. |
 | `score` | `number` | `abs(angle) / 45`, clamped to 0–1. |
 | `isSkewed` | `boolean` | `true` when `abs(angle)` is greater than `angleThreshold`. |
-| `confidence` | `number` | 0–1. How strongly the best angle stands out from the others. `0` for blank or featureless images. |
+| `confidence` | `number` | 0–1. How strongly the best angle stands out from the others. `0` for a blank image. |
 | `correctiveRotation` | `number` | Degrees to pass to `sharp().rotate()` to straighten the image (`-angle`). |
 | `quality` | `string` | `'straight'` (< 1°), `'slight-tilt'` (up to `angleThreshold`), `'moderate-skew'` (up to 15°) or `'severe-skew'`. |
 | `details` | `SkewDetails` | `angle`, `confidence`, and the `width`/`height` actually analyzed after downsampling. |
@@ -106,11 +106,11 @@ Returns `isSkewed` using `threshold` (degrees, default `3`).
 | --- | --- | --- | --- |
 | `angleThreshold` | `3` | `>= 0` | Tilt above which `isSkewed` is `true`. |
 | `minConfidence` | `0.2` | `0`–`1` | Below this, `angle` is reported as `0`. |
-| `maxAngle` | `45` | `> 0`, `<= 90` | Search range is `[-maxAngle, +maxAngle]`. |
-| `angleStep` | `0.5` | `> 0`, `<= maxAngle` | Search resolution in degrees. Smaller is more precise and slower. |
-| `downsampleWidth` | `400` | integer `>= 16` | Images wider than this are resized before analysis. Smaller images are never enlarged. |
+| `maxAngle` | `45` | `> 0`, `<= 90` | Search range is `[-maxAngle, +maxAngle]`. `0` and both ends are always tried. |
+| `angleStep` | `0.5` | `> 0`, `<= maxAngle` | Search resolution in degrees. Smaller is more precise and slower. Angles are rounded to 0.01, so a smaller step counts as `0.01`. |
+| `downsampleWidth` | `400` | integer `>= 16` | Images wider than this are resized before analysis. Smaller images are never enlarged. The height is not limited, so a very tall image takes longer. |
 
-Invalid options throw a `RangeError`. Unreadable input rejects with Sharp's error.
+An option out of range or of the wrong type rejects with a `RangeError`, and `options` that is not an object with a `TypeError`. Unreadable input rejects with Sharp's error.
 
 ## How it works
 
@@ -121,7 +121,9 @@ Invalid options throw a `RangeError`. Unreadable input rejects with Sharp's erro
 
 ## Limitations
 
-- It needs line structure: text, ruled lines or document edges. Photos without dominant horizontal features get low confidence and report `0`.
+- It needs line structure: text, ruled lines or document edges. A photo of anything else can still report an angle, often `0` or ±45°, with a confidence of 0.35 or more, because the shape of the picture also affects the result. Use it on pictures you know hold a document.
+- Text on a transparent background is not seen when the hidden pixels are the same colour as the text. Flatten the image onto a background colour first.
+- EXIF orientation is not applied, as with Sharp itself. The angle is for the stored pixels.
 - It measures in-plane rotation only, not perspective (keystone) distortion.
 - Rotations beyond ±45° are ambiguous for line-based content (a 90° turn looks straight). Use EXIF orientation or a separate orientation check for those.
 

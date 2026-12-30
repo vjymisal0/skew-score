@@ -143,7 +143,45 @@ describe('file path input', () => {
   });
 });
 
+describe('search angles', () => {
+  it.each([
+    [{ angleStep: 2 }],
+    [{ angleStep: 0.7 }],
+    [{ maxAngle: 10, angleStep: 3 }],
+    [{ maxAngle: 10.25 }]
+  ])('reports a straight document as 0 when maxAngle is not a multiple of angleStep: %o', async (options) => {
+    expect((await analyzeSkew(documentImage, options)).angle).toBe(0);
+  });
+
+  it('still searches up to maxAngle itself', async () => {
+    const tilted = await rotate(documentImage, 10.25);
+    expect((await analyzeSkew(tilted, { maxAngle: 10.25, angleStep: 1 })).angle).toBe(10.25);
+  });
+
+  it('never returns negative zero', async () => {
+    const result = await analyzeSkew(documentImage, { angleStep: 0.05, maxAngle: 1 });
+    expect(Object.is(result.angle, 0)).toBe(true);
+    expect(Object.is(result.details?.angle, 0)).toBe(true);
+  });
+
+  // Angles are rounded to 0.01 degrees, so a smaller step only repeats them. 1e-17 used to loop forever.
+  it('treats a step below 0.01 as 0.01', async () => {
+    const small = await rotate(await makeDocument(120, 90), 0.5);
+    const expected = await analyzeSkew(small, { maxAngle: 1, angleStep: 0.01 });
+    expect(await analyzeSkew(small, { maxAngle: 1, angleStep: 1e-17 })).toEqual(expected);
+  });
+});
+
 describe('option validation', () => {
+  it.each([[5], ['5'], [true], [[]], [() => 5]])('rejects options that are not an object: %o', async (options) => {
+    await expect(analyzeSkew(documentImage, options as never)).rejects.toThrow(TypeError);
+    await expect(getSkewAngle(documentImage, options as never)).rejects.toThrow('options must be an object');
+  });
+
+  it('still treats null options as no options', async () => {
+    expect(await analyzeSkew(documentImage, null as never)).toEqual(await analyzeSkew(documentImage));
+  });
+
   it.each([
     [{ angleStep: 0 }],
     [{ angleStep: -1 }],

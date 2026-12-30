@@ -2,6 +2,11 @@ import sharp from 'sharp';
 import type { SkewOptions, SkewResult, SkewDetails } from './types.js';
 
 export function normalizeOptions(options?: SkewOptions): Required<SkewOptions> {
+  // null counts as no options, as it always has.
+  if (options != null && (typeof options !== 'object' || Array.isArray(options))) {
+    throw new TypeError('options must be an object.');
+  }
+
   const opts = {
     angleThreshold: options?.angleThreshold ?? 3.0,
     minConfidence: options?.minConfidence ?? 0.20,
@@ -19,7 +24,6 @@ export function normalizeOptions(options?: SkewOptions): Required<SkewOptions> {
   if (!Number.isFinite(opts.maxAngle) || opts.maxAngle <= 0 || opts.maxAngle > 90) {
     throw new RangeError('maxAngle must be greater than 0 and at most 90.');
   }
-  // A zero or negative step would never terminate the angular sweep.
   if (!Number.isFinite(opts.angleStep) || opts.angleStep <= 0 || opts.angleStep > opts.maxAngle) {
     throw new RangeError('angleStep must be greater than 0 and at most maxAngle.');
   }
@@ -28,6 +32,24 @@ export function normalizeOptions(options?: SkewOptions): Required<SkewOptions> {
   }
 
   return opts;
+}
+
+/** Angles are reported to two decimals, so a finer step would only repeat them. */
+const MIN_ANGLE_STEP = 0.01;
+
+/**
+ * Lists the angles to try, in ascending order: 0, every multiple of the step on both
+ * sides, and +/-maxAngle. Counting out from 0 keeps a straight document at 0 when
+ * maxAngle is not a multiple of the step.
+ */
+function candidateAngles(maxAngle: number, angleStep: number): number[] {
+  const step = Math.max(angleStep, MIN_ANGLE_STEP);
+  const count = Math.floor(maxAngle / step + 1e-9);
+  const angles = [-maxAngle];
+  for (let i = -count; i <= count; i++) angles.push(i * step);
+  angles.push(maxAngle);
+  // Adding 0 turns -0 into 0.
+  return [...new Set(angles.map((angle) => Math.round(angle * 100) / 100 + 0))];
 }
 
 /**
@@ -135,13 +157,8 @@ export async function analyzeSkew(
   let maxVariance = -1;
   let minVariance = Infinity;
 
-  const startAngle = -opts.maxAngle;
-  const endAngle = opts.maxAngle;
-  const step = opts.angleStep;
-
-  for (let angle = startAngle; angle <= endAngle; angle += step) {
-    const roundedAngle = Math.round(angle * 100) / 100;
-    const variance = evaluateProjectionVariance(edges, width, height, roundedAngle);
+  for (const angle of candidateAngles(opts.maxAngle, opts.angleStep)) {
+    const variance = evaluateProjectionVariance(edges, width, height, angle);
 
     // Neighbouring angles can project identically on small images; prefer the
     // angle closest to 0 so a straight document is not reported as tilted.
@@ -149,10 +166,10 @@ export async function analyzeSkew(
     const isTie = Math.abs(variance - maxVariance) <= tolerance;
     if (
       (variance > maxVariance && !isTie) ||
-      (isTie && Math.abs(roundedAngle) < Math.abs(bestAngle))
+      (isTie && Math.abs(angle) < Math.abs(bestAngle))
     ) {
       maxVariance = variance;
-      bestAngle = roundedAngle;
+      bestAngle = angle;
     }
     if (variance < minVariance) {
       minVariance = variance;

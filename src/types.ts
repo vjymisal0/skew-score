@@ -40,7 +40,7 @@ export interface SkewOptions {
   maxAngle?: number;
 
   /**
-   * Step size in degrees during angular projection search.
+   * Step size in degrees during angular projection search. Below 0.01 it counts as 0.01.
    * @default 0.5
    */
   angleStep?: number;
@@ -54,7 +54,7 @@ export interface SkewOptions {
 
 export interface SkewResult {
   /**
-   * Detected skew angle in degrees (-45° to +45°).
+   * Detected skew angle in degrees, from -maxAngle to +maxAngle.
    */
   angle: number;
 

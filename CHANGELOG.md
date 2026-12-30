@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Stricter check: `options` that is not an object, such as `analyzeSkew(image, 5)`, now rejects with a `TypeError`. Before, it was ignored and the defaults were used. `null` still means no options.
+- Fixed: a straight document was reported as tilted when `maxAngle` was not a multiple of `angleStep`, for example by 1° with `angleStep: 2`. The search now always tries 0 and both ends of the range. Results with the default options do not change.
+- Fixed: an extremely small `angleStep` such as `1e-17` looped forever. Angles are rounded to 0.01°, so a smaller step now counts as `0.01`.
+- Fixed: `angle` could be `-0` for some steps.
+- README: a photo without text or lines can report an angle with fair confidence. It said such photos always report `0`. It also explains transparent backgrounds, EXIF orientation and very tall images.
+- Set the package homepage to https://skew-score.vijaymisal.tech.
+
 ## 1.1.5
 
 - Update sharp to 0.35.6.
